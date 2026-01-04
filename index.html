@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>복음서 소그룹 주해·해석 워크샵</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .gospel-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .gospel-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .passage {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #3498db;
+        }
+
+        .passage-title {
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .text-section {
+            margin-bottom: 15px;
+        }
+
+        .text-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .korean {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.05em;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .english {
+            color: #555;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .greek {
+            color: #666;
+            font-family: 'Times New Roman', serif;
+            font-size: 0.95em;
+        }
+
+        .questions {
+            margin-top: 30px;
+        }
+
+        .question-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .question {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .answer-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1em;
+            resize: vertical;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .btn-save {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #229954;
+        }
+
+        .btn-export {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #c0392b;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #7f8c8d;
+        }
+
+        .group-info {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .group-label {
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .group-input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.5em; }
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>복음서 소그룹 주해·해석 워크샵</h1>
+            <div class="subtitle">4 Gospels × 2 Passages × 6 Questions (E3 + H3)</div>
+        </header>
+
+        <div class="group-info">
+            <label class="group-label">소그룹 이름:</label>
+            <input type="text" id="groupName" class="group-input" placeholder="예: 1조, 마가팀..." onblur="saveData()">
+            <label class="group-label" style="margin-left: 20px;">구성원:</label>
+            <input type="text" id="groupMembers" class="group-input" placeholder="이름1, 이름2, 이름3..." style="width: 300px;" onblur="saveData()">
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showGospel('mark')">마가복음</button>
+            <button class="tab-btn" onclick="showGospel('matthew')">마태복음</button>
+            <button class="tab-btn" onclick="showGospel('luke')">누가-행전</button>
+            <button class="tab-btn" onclick="showGospel('john')">요한복음</button>
+        </div>
+
+        <!-- MARK -->
+        <div id="mark" class="gospel-content active">
+            <h2 style="margin-bottom: 20px; color: #c41e3a;">마가복음: 인자가 하나님의 아들이 되는 방식</h2>
+            
+            <div class="passage">
+                <div class="passage-title">📖 본문 1: 마가복음 1:1-3 (시작)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        하나님의 아들 예수 그리스도의 복음의 시작이라 선지자 이사야의 글에 보라 내가 내 사자를 네 앞에 보내노니 그가 네 길을 준비하리라 광야에 외치는 자의 소리가 있어 이르되 너희는 주의 길을 준비하라 그의 오실 길을 곧게 하라 기록된 것과 같이
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        The beginning of the gospel of Jesus Christ, the Son of God. As it is written in Isaiah the prophet, "Behold, I send my messenger before your face, who will prepare your way, the voice of one crying in the wilderness: 'Prepare the way of the Lord, make his paths straight,'"
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        Ἀρχὴ τοῦ εὐαγγελίου Ἰησοῦ Χριστοῦ υἱοῦ θεοῦ. Καθὼς γέγραπται ἐν τῷ Ἠσαΐᾳ τῷ προφήτῃ· Ἰδοὺ ἀποστέλλω τὸν ἄγγελόν μου πρὸ προσώπου σου, ὃς κατασκευάσει τὴν ὁδόν σου· φωνὴ βοῶντος ἐν τῇ ἐρήμῳ· Ἑτοιμάσατε τὴν ὁδὸν κυρίου, εὐθείας ποιεῖτε τὰς τρίβους αὐτοῦ
+                    </div>
+                </div>
+            </div>
+
+            <div class="passage">
+                <div class="passage-title">📖 본문 2: 마가복음 15:33-39 (십자가)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        제육시가 되매 온 땅에 어둠이 임하여 제구시까지 계속하더니 제구시에 예수께서 크게 소리 지르시되 엘리 엘리 라마 사박다니 하시니 이를 번역하면 나의 하나님, 나의 하나님, 어찌하여 나를 버리셨나이까 하는 뜻이라... 예수께서 큰 소리를 지르시고 숨지시니라 이에 성소 휘장이 위로부터 아래까지 찢어져 둘이 되니라 예수를 향하여 섰던 백부장이 그렇게 숨지심을 보고 이르되 <strong>이 사람은 진실로 하나님의 아들이었도다</strong> 하더라
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        And when the sixth hour had come, there was darkness over the whole land until the ninth hour. And at the ninth hour Jesus cried with a loud voice, "Eloi, Eloi, lema sabachthani?" which means, "My God, my God, why have you forsaken me?"... And Jesus uttered a loud cry and breathed his last. And the curtain of the temple was torn in two, from top to bottom. And when the centurion, who stood facing him, saw that in this way he breathed his last, he said, <strong>"Truly this man was the Son of God!"</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        Καὶ γενομένης ὥρας ἕκτης σκότος ἐγένετο ἐφ' ὅλην τὴν γῆν ἕως ὥρας ἐνάτης. καὶ τῇ ἐνάτῃ ὥρᾳ ἐβόησεν ὁ Ἰησοῦς φωνῇ μεγάλῃ· Ελωι ελωι λεμα σαβαχθανι;... ὁ δὲ Ἰησοῦς ἀφεὶς φωνὴν μεγάλην ἐξέπνευσεν. Καὶ τὸ καταπέτασμα τοῦ ναοῦ ἐσχίσθη εἰς δύο ἀπ' ἄνωθεν ἕως κάτω. Ἰδὼν δὲ ὁ κεντυρίων... εἶπεν· <strong>Ἀληθῶς οὗτος ὁ ἄνθρωπος υἱὸς θεοῦ ἦν</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="questions">
+                <div class="question-section">
+                    <div class="section-title">🔍 주해 질문 (Exegesis: E1-E7)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">E2. 누가 중심(center)이고 누가 주변(margin)인가? 1:1-3에서 "광야"는 어떤 공간인가? 15:39에서 "백부장"(이방인)은 어디에 위치하는가?</div>
+                        <textarea class="answer-input" id="mark-e1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E3. 운동(Motion)과 위상(Topology): "하나님의 아들"이라는 정체성이 1:1(시작)과 15:39(십자가)에서 어떻게 다르게 선포되는가? 누가 선포하며, 어디서 선포하는가?</div>
+                        <textarea class="answer-input" id="mark-e2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E7. 주해 요약 (3-5문장, 공간·관계 중심): "X는 ___에서 ___로 이동하면서, Y는 ___에 의해 중심/주변에 놓인다. 하나님의 언약적 행동은 ___이다."</div>
+                        <textarea class="answer-input" id="mark-e3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="section-title">🌉 해석학 질문 (Hermeneutics: H1-H5)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">H2. 주변부 읽기 (Emic Reading from Margins): 백부장(이방인)의 입장에서 15:39를 읽으면? 그는 왜 십자가 아래에서야 "하나님의 아들"을 고백하는가?</div>
+                        <textarea class="answer-input" id="mark-h1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H3. 우리 세계와의 연결 (MDHC + Arc): 오늘날 "광야"(변방)는 어디인가? 누가 "백부장"(예상 밖의 고백자)인가? 우리는 어디서 "하나님의 아들"을 고백하는가?</div>
+                        <textarea class="answer-input" id="mark-h2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H5. 운동 명제 (1-2문장): "이 본문은 우리를 ___에서 ___로 이동하도록 부른다. 우리는 ___공간에서 ___사람들과 함께 살아야 한다."</div>
+                        <textarea class="answer-input" id="mark-h3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MATTHEW -->
+        <div id="matthew" class="gospel-content">
+            <h2 style="margin-bottom: 20px; color: #daa520;">마태복음: 베드로의 고백에서 대위임령까지</h2>
+            
+            <div class="passage">
+                <div class="passage-title">📖 본문 1: 마태복음 16:16-19 (베드로의 고백)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        시몬 베드로가 대답하여 이르되 <strong>주는 그리스도시요 살아 계신 하나님의 아들이시니이다</strong> 예수께서 대답하여 이르시되 바요나 시몬아 네가 복이 있도다 이를 네게 알게 한 이는 혈육이 아니요 하늘에 계신 내 아버지시니라 또 내가 네게 이르노니 너는 베드로라 내가 이 반석 위에 내 교회를 세우리니 음부의 권세가 이기지 못하리라 내가 천국 열쇠를 네게 주리니 네가 땅에서 무엇이든지 매면 하늘에서도 매일 것이요 네가 땅에서 무엇이든지 풀면 하늘에서도 풀리리라
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        Simon Peter replied, <strong>"You are the Christ, the Son of the living God."</strong> And Jesus answered him, "Blessed are you, Simon Bar-Jonah! For flesh and blood has not revealed this to you, but my Father who is in heaven. And I tell you, you are Peter, and on this rock I will build my church, and the gates of hell shall not prevail against it. I will give you the keys of the kingdom of heaven, and whatever you bind on earth shall be bound in heaven, and whatever you loose on earth shall be loosed in heaven."
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        ἀποκριθεὶς δὲ Σίμων Πέτρος εἶπεν· <strong>Σὺ εἶ ὁ Χριστὸς ὁ υἱὸς τοῦ θεοῦ τοῦ ζῶντος</strong>. ἀποκριθεὶς δὲ ὁ Ἰησοῦς εἶπεν αὐτῷ· Μακάριος εἶ, Σίμων Βαριωνᾶ, ὅτι σὰρξ καὶ αἷμα οὐκ ἀπεκάλυψέν σοι ἀλλ' ὁ πατήρ μου ὁ ἐν τοῖς οὐρανοῖς. κἀγὼ δέ σοι λέγω ὅτι σὺ εἶ Πέτρος, καὶ ἐπὶ ταύτῃ τῇ πέτρᾳ οἰκοδομήσω μου τὴν ἐκκλησίαν
+                    </div>
+                </div>
+            </div>
+
+            <div class="passage">
+                <div class="passage-title">📖 본문 2: 마태복음 28:18-20 (대위임령)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        예수께서 나아와 말씀하여 이르시되 <strong>하늘과 땅의 모든 권세를 내게 주셨으니</strong> 그러므로 너희는 가서 <strong>모든 민족을 제자로 삼아</strong> 아버지와 아들과 성령의 이름으로 세례를 베풀고 내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라 볼지어다 <strong>내가 세상 끝날까지 너희와 항상 함께 있으리라</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        And Jesus came and said to them, <strong>"All authority in heaven and on earth has been given to me.</strong> Go therefore and <strong>make disciples of all nations,</strong> baptizing them in the name of the Father and of the Son and of the Holy Spirit, teaching them to observe all that I have commanded you. And behold, <strong>I am with you always, to the end of the age."</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        καὶ προσελθὼν ὁ Ἰησοῦς ἐλάλησεν αὐτοῖς λέγων· <strong>Ἐδόθη μοι πᾶσα ἐξουσία ἐν οὐρανῷ καὶ ἐπὶ τῆς γῆς</strong>· πορευθέντες οὖν <strong>μαθητεύσατε πάντα τὰ ἔθνη</strong>, βαπτίζοντες αὐτοὺς εἰς τὸ ὄνομα τοῦ πατρὸς καὶ τοῦ υἱοῦ καὶ τοῦ ἁγίου πνεύματος... καὶ ἰδοὺ <strong>ἐγὼ μεθ' ὑμῶν εἰμι πάσας τὰς ἡμέρας ἕως τῆς συντελείας τοῦ αἰῶνος</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="questions">
+                <div class="question-section">
+                    <div class="section-title">🔍 주해 질문 (Exegesis: E1-E7)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">E2. 누가 중심인가? 16:16-19에서 베드로는 어떻게 "중심"으로 이동하는가? 28:18-20에서 "모든 민족"(πάντα τὰ ἔθνη)은 어디에 위치하는가?</div>
+                        <textarea class="answer-input" id="matthew-e1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E3. 공간과 운동: "갈릴리 산"(16장 배경)에서 "갈릴리 산"(28:16)까지. 제자들은 어떤 여정을 거쳤는가? 16장의 "반석/교회"와 28장의 "모든 민족"은 어떻게 연결되는가?</div>
+                        <textarea class="answer-input" id="matthew-e2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E6. 언약적 표지로서의 공간 이동: "천국 열쇠"(16:19)와 "세상 끝날까지 함께 계심"(28:20)은 어떤 언약적 약속인가? 이것이 공간적으로 무엇을 의미하는가?</div>
+                        <textarea class="answer-input" id="matthew-e3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="section-title">🌉 해석학 질문 (Hermeneutics: H1-H5)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">H1. 간극 지도 (Gap Mapping): 베드로의 "고백"(16:16)과 우리의 "고백"은 어떻게 다른가? 1세기 "모든 민족"과 21세기 "모든 민족"의 차이는?</div>
+                        <textarea class="answer-input" id="matthew-h1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H3. 공유하는 운동 (Shared Motion): 우리는 어떤 "갈릴리 산"에서 시작해서 어떤 "땅 끝"으로 가고 있는가? "함께 계심"(28:20)을 어디서 경험하는가?</div>
+                        <textarea class="answer-input" id="matthew-h2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H4. 오늘의 정의 재구성: 누가 오늘날 "중심"에서 배제되어 있는가? "모든 민족을 제자 삼으라"는 명령이 오늘 우리에게 요구하는 구체적 행동은?</div>
+                        <textarea class="answer-input" id="matthew-h3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LUKE-ACTS -->
+        <div id="luke" class="gospel-content">
+            <h2 style="margin-bottom: 20px; color: #4169e1;">누가-행전: 축복과 자비, 그리고 땅 끝까지</h2>
+            
+            <div class="passage">
+                <div class="passage-title">📖 본문 1: 누가복음 4:18-21 (나사렛 선언)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        주의 성령이 내게 임하셨으니 이는 <strong>가난한 자에게 복음을 전하게</strong> 하시려고 내게 기름을 부으시고 나를 보내사 <strong>포로 된 자에게 자유를, 눈 먼 자에게 다시 보게 함을 전파하며 눌린 자를 자유롭게</strong> 하고 주의 은혜의 해를 전파하게 하려 하심이라... 이에 예수께서 그들에게 이르시되 <strong>이 글이 오늘 너희 귀에 응하였느니라</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        "The Spirit of the Lord is upon me, because he has anointed me <strong>to proclaim good news to the poor.</strong> He has sent me to proclaim <strong>liberty to the captives and recovering of sight to the blind, to set at liberty those who are oppressed,</strong> to proclaim the year of the Lord's favor."... And he said to them, <strong>"Today this Scripture has been fulfilled in your hearing."</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        Πνεῦμα κυρίου ἐπ' ἐμέ, οὗ εἵνεκεν ἔχρισέν με <strong>εὐαγγελίσασθαι πτωχοῖς</strong>, ἀπέσταλκέν με κηρύξαι <strong>αἰχμαλώτοις ἄφεσιν καὶ τυφλοῖς ἀνάβλεψιν, ἀποστεῖλαι τεθραυσμένους ἐν ἀφέσει</strong>... καὶ ἤρξατο λέγειν πρὸς αὐτοὺς ὅτι <strong>Σήμερον πεπλήρωται ἡ γραφὴ αὕτη ἐν τοῖς ὠσὶν ὑμῶν</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="passage">
+                <div class="passage-title">📖 본문 2: 누가복음 6:20-22, 36 (평지설교 - 축복과 자비)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        예수께서 눈을 들어 제자들을 보시고 이르시되 <strong>가난한 자는 복이 있나니 하나님의 나라가 너희 것임이요 지금 주린 자는 복이 있나니 너희가 배부름을 얻을 것임이요 지금 우는 자는 복이 있나니 너희가 웃을 것임이요 인자로 말미암아 사람들이 너희를 미워하며... 복이 있도다</strong>... <strong>너희 아버지의 자비로우심 같이 너희도 자비로운 자가 되라</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        And he lifted up his eyes on his disciples, and said: <strong>"Blessed are you who are poor, for yours is the kingdom of God. Blessed are you who are hungry now, for you shall be satisfied. Blessed are you who weep now, for you shall laugh. Blessed are you when people hate you... on account of the Son of Man!"</strong>... <strong>Be merciful, even as your Father is merciful.</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        Καὶ αὐτὸς ἐπάρας τοὺς ὀφθαλμοὺς αὐτοῦ εἰς τοὺς μαθητὰς αὐτοῦ ἔλεγεν· <strong>Μακάριοι οἱ πτωχοί, ὅτι ὑμετέρα ἐστὶν ἡ βασιλεία τοῦ θεοῦ. μακάριοι οἱ πεινῶντες νῦν, ὅτι χορτασθήσεσθε. μακάριοι οἱ κλαίοντες νῦν, ὅτι γελάσετε. μακάριοί ἐστε ὅταν μισήσωσιν ὑμᾶς οἱ ἄνθρωποι... ἕνεκα τοῦ υἱοῦ τοῦ ἀνθρώπου</strong>... <strong>Γίνεσθε οἰκτίρμονες καθὼς ὁ πατὴρ ὑμῶν οἰκτίρμων ἐστίν</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="passage">
+                <div class="passage-title">📖 본문 3: 사도행전 1:8 (땅 끝까지)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        오직 성령이 너희에게 임하시면 너희가 권능을 받고 <strong>예루살렘과 온 유대와 사마리아와 땅 끝까지</strong> 이르러 <strong>내 증인이 되리라</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        But you will receive power when the Holy Spirit has come upon you, and you will be <strong>my witnesses in Jerusalem and in all Judea and Samaria, and to the end of the earth.</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        ἀλλὰ λήμψεσθε δύναμιν ἐπελθόντος τοῦ ἁγίου πνεύματος ἐφ' ὑμᾶς, καὶ ἔσεσθέ μου <strong>μάρτυρες ἔν τε Ἰερουσαλὴμ καὶ ἐν πάσῃ τῇ Ἰουδαίᾳ καὶ Σαμαρείᾳ καὶ ἕως ἐσχάτου τῆς γῆς</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="questions">
+                <div class="question-section">
+                    <div class="section-title">🔍 주해 질문 (Exegesis: E1-E7)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">E2. 중심-주변 역전: 4:18-21에서 "가난한 자, 포로 된 자, 눈 먼 자"는 누구인가? 6:20-22에서 "복이 있는 자"는 누구인가? 이들이 어떻게 "중심"으로 이동하는가?</div>
+                        <textarea class="answer-input" id="luke-e1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E3. 공간과 운동: "나사렛"(변방) → "평지"(제자들) → "예루살렘" → "사마리아" → "땅 끝". 이 여정에서 "오늘"(σήμερον, 4:21)과 "지금"(νῦν, 6:21)의 의미는?</div>
+                        <textarea class="answer-input" id="luke-e2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E6. "자비"(οἰκτίρμων, 6:36)와 행 1:8의 "증인"(μάρτυρες)은 어떻게 연결되는가? 자비로운 삶이 어떻게 공간적 증거가 되는가?</div>
+                        <textarea class="answer-input" id="luke-e3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="section-title">🌉 해석학 질문 (Hermeneutics: H1-H5)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">H2. 주변부 읽기: 오늘날 "가난한 자, 포로 된 자, 눈 먼 자"는 누구인가? 우리 공동체에서 누가 배제되어 있는가?</div>
+                        <textarea class="answer-input" id="luke-h1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H3. 우리의 여정: 우리의 "나사렛"(출발점)은 어디인가? 우리의 "사마리아"(경계 넘기)는 어디인가? 우리의 "땅 끝"(사명지)은 어디인가?</div>
+                        <textarea class="answer-input" id="luke-h2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H4. 정의 재구성: "자비로운 자가 되라"(6:36)는 명령이 오늘 우리 캠퍼스/도시에서 구체적으로 무엇을 요구하는가?</div>
+                        <textarea class="answer-input" id="luke-h3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JOHN -->
+        <div id="john" class="gospel-content">
+            <h2 style="margin-bottom: 20px; color: #1e3a8a;">요한복음: 말씀이 육신이 되어 영광을 보다</h2>
+            
+            <div class="passage">
+                <div class="passage-title">📖 본문 1: 요한복음 1:1-14 (프롤로그)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라... 그 안에 생명이 있었으니 이 생명은 사람들의 빛이라 <strong>빛이 어둠에 비치되 어둠이 깨닫지 못하더라</strong>... 참 빛 곧 세상에 와서 각 사람에게 비추는 빛이 있었나니 그가 세상에 계셨으며 세상은 그로 말미암아 지은 바 되었으되 <strong>세상이 그를 알지 못하였고</strong>... <strong>말씀이 육신이 되어 우리 가운데 거하시매 우리가 그의 영광을 보니</strong> 아버지의 독생자의 영광이요 은혜와 진리가 충만하더라
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        In the beginning was the Word, and the Word was with God, and the Word was God... In him was life, and the life was the light of men. <strong>The light shines in the darkness, and the darkness has not overcome it.</strong>... The true light, which gives light to everyone, was coming into the world. He was in the world, and the world was made through him, yet <strong>the world did not know him.</strong>... And <strong>the Word became flesh and dwelt among us, and we have seen his glory,</strong> glory as of the only Son from the Father, full of grace and truth.
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος... ἐν αὐτῷ ζωὴ ἦν, καὶ ἡ ζωὴ ἦν τὸ φῶς τῶν ἀνθρώπων· καὶ <strong>τὸ φῶς ἐν τῇ σκοτίᾳ φαίνει, καὶ ἡ σκοτία αὐτὸ οὐ κατέλαβεν</strong>... Ἦν τὸ φῶς τὸ ἀληθινόν... ἐν τῷ κόσμῳ ἦν, καὶ ὁ κόσμος δι' αὐτοῦ ἐγένετο, καὶ <strong>ὁ κόσμος αὐτὸν οὐκ ἔγνω</strong>... Καὶ <strong>ὁ λόγος σὰρξ ἐγένετο καὶ ἐσκήνωσεν ἐν ἡμῖν, καὶ ἐθεασάμεθα τὴν δόξαν αὐτοῦ</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="passage">
+                <div class="passage-title">📖 본문 2: 요한복음 20:28-29 (도마의 고백)</div>
+                <div class="text-section">
+                    <div class="text-label">한글 (개역개정):</div>
+                    <div class="korean">
+                        도마가 대답하여 이르되 <strong>나의 주님이시요 나의 하나님이시니이다</strong> 예수께서 이르시되 너는 나를 본 고로 믿느냐 <strong>보지 못하고 믿는 자들은 복이 있도다</strong> 하시니라
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">English (ESV):</div>
+                    <div class="english">
+                        Thomas answered him, <strong>"My Lord and my God!"</strong> Jesus said to him, "Have you believed because you have seen me? <strong>Blessed are those who have not seen and yet have believed."</strong>
+                    </div>
+                </div>
+                <div class="text-section">
+                    <div class="text-label">Greek (NA28):</div>
+                    <div class="greek">
+                        ἀπεκρίθη Θωμᾶς καὶ εἶπεν αὐτῷ· <strong>Ὁ κύριός μου καὶ ὁ θεός μου</strong>. λέγει αὐτῷ ὁ Ἰησοῦς· Ὅτι ἑώρακάς με πεπίστευκας; <strong>μακάριοι οἱ μὴ ἰδόντες καὶ πιστεύσαντες</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="questions">
+                <div class="question-section">
+                    <div class="section-title">🔍 주해 질문 (Exegesis: E1-E7)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">E3. 이원론적 공간: "빛/어둠", "위/아래", "알다/모르다"의 대립. 1:1-14에서 "말씀"은 어디에서 어디로 이동하는가? 20:28-29에서 도마는 어떤 공간적 전환을 경험하는가?</div>
+                        <textarea class="answer-input" id="john-e1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E4. "보다"(ὁράω) vs "믿다"(πιστεύω): 1:14 "우리가 그의 영광을 보니"와 20:29 "보지 못하고 믿는 자"의 긴장. 요한복음에서 "보는 것"과 "믿는 것"의 관계는?</div>
+                        <textarea class="answer-input" id="john-e2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">E7. 주해 요약: "말씀은 ___에서 ___로 이동하며, ___는 어둠/빛의 경계에서 ___하게 된다. 하나님의 영광은 ___을 통해 드러난다."</div>
+                        <textarea class="answer-input" id="john-e3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="section-title">🌉 해석학 질문 (Hermeneutics: H1-H5)</div>
+                    
+                    <div class="question">
+                        <div class="question-text">H2. "세상이 그를 알지 못하였고"(1:10): 오늘날 "세상"(교회 밖)은 어떻게 예수를 모르는가? "우리"(교회)는 어떻게 그를 "보고" 있는가?</div>
+                        <textarea class="answer-input" id="john-h1" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H3. 우리의 도마 경험: 우리는 언제 "의심"(어둠)에서 "고백"(빛)으로 이동했는가? "보지 못하고 믿는 자"(20:29)로서 우리는 무엇을 믿는가?</div>
+                        <textarea class="answer-input" id="john-h2" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-text">H5. 운동 명제: "이 본문은 우리를 ___에서 ___로, ___에서 ___로 이동하도록 부른다. 우리는 '말씀이 육신 되심'을 어떻게 증거하는가?"</div>
+                        <textarea class="answer-input" id="john-h3" placeholder="소그룹 답변을 입력하세요..." onblur="saveData()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-save" onclick="saveData()">💾 저장하기</button>
+            <button class="btn btn-export" onclick="exportData()">📥 발표자료 다운로드</button>
+            <button class="btn btn-reset" onclick="resetData()">🔄 초기화</button>
+        </div>
+    </div>
+
+    <script>
+        // Current Gospel
+        let currentGospel = 'mark';
+
+        // Show Gospel Tab
+        function showGospel(gospel) {
+            // Hide all
+            document.querySelectorAll('.gospel-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Show selected
+            document.getElementById(gospel).classList.add('active');
+            event.target.classList.add('active');
+            currentGospel = gospel;
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Save Data
+        function saveData() {
+            const data = {
+                groupName: document.getElementById('groupName').value,
+                groupMembers: document.getElementById('groupMembers').value,
+                timestamp: new Date().toISOString()
+            };
+
+            // Save all textarea values
+            document.querySelectorAll('textarea').forEach(textarea => {
+                data[textarea.id] = textarea.value;
+            });
+
+            localStorage.setItem('gospelStudyData', JSON.stringify(data));
+        }
+
+        // Load Data
+        function loadData() {
+            const saved = localStorage.getItem('gospelStudyData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                
+                document.getElementById('groupName').value = data.groupName || '';
+                document.getElementById('groupMembers').value = data.groupMembers || '';
+
+                document.querySelectorAll('textarea').forEach(textarea => {
+                    if (data[textarea.id]) {
+                        textarea.value = data[textarea.id];
+                    }
+                });
+            }
+        }
+
+        // Export Data
+        function exportData() {
+            const data = JSON.parse(localStorage.getItem('gospelStudyData') || '{}');
+            
+            const gospelNames = {
+                'mark': '마가복음',
+                'matthew': '마태복음',
+                'luke': '누가-행전',
+                'john': '요한복음'
+            };
+
+            let content = `복음서 소그룹 주해·해석 워크샵 발표자료
+생성일: ${new Date().toLocaleString('ko-KR')}
+
+==========================================
+소그룹 정보
+==========================================
+소그룹 이름: ${data.groupName || '[미입력]'}
+구성원: ${data.groupMembers || '[미입력]'}
+
+==========================================
+${gospelNames[currentGospel]}
+==========================================
+
+[주해 질문 1]
+${document.querySelector(`#${currentGospel}-e1`).previousElementSibling.textContent}
+
+답변:
+${data[`${currentGospel}-e1`] || '[미입력]'}
+
+---
+
+[주해 질문 2]
+${document.querySelector(`#${currentGospel}-e2`).previousElementSibling.textContent}
+
+답변:
+${data[`${currentGospel}-e2`] || '[미입력]'}
+
+---
+
+[주해 질문 3]
+${document.querySelector(`#${currentGospel}-e3`).previousElementSibling.textContent}
+
+답변:
+${data[`${currentGospel}-e3`] || '[미입력]'}
+
+==========================================
+[해석학 질문 1]
+${document.querySelector(`#${currentGospel}-h1`).previousElementSibling.textContent}
+
+답변:
+${data[`${currentGospel}-h1`] || '[미입력]'}
+
+---
+
+[해석학 질문 2]
+${document.querySelector(`#${currentGospel}-h2`).previousElementSibling.textContent}
+
+답변:
+${data[`${currentGospel}-h2`] || '[미입력]'}
+
+---
+
+[해석학 질문 3]
+${document.querySelector(`#${currentGospel}-h3`).previousElementSibling.textContent}
+
+답변:
+${data[`${currentGospel}-h3`] || '[미입력]'}
+
+==========================================
+MetaArchitect v3.3 Framework
+Handong Global University
+==========================================
+`;
+
+            // Download
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${gospelNames[currentGospel]}_${data.groupName || '소그룹'}_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('발표자료가 다운로드되었습니다! 📥');
+        }
+
+        // Reset Data
+        function resetData() {
+            if (confirm('정말로 모든 입력 내용을 삭제하시겠습니까?')) {
+                localStorage.removeItem('gospelStudyData');
+                location.reload();
+            }
+        }
+
+        // Auto-save on blur
+        document.addEventListener('blur', function(e) {
+            if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') {
+                saveData();
+            }
+        }, true);
+
+        // Load on page load
+        window.addEventListener('load', loadData);
+
+        // Warn before leaving
+        window.addEventListener('beforeunload', function(e) {
+            saveData();
+        });
+    </script>
+</body>
+</html>
